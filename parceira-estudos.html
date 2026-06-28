@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parceira de Estudos ✦</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0f11;
+    --surface: #1a1a1f;
+    --surface2: #23232a;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --accent: #7c6ee8;
+    --accent-soft: rgba(124,110,232,0.15);
+    --accent-border: rgba(124,110,232,0.35);
+    --text: #ededf0;
+    --text-2: #9898a8;
+    --text-3: #55555f;
+    --green: #3dd68c;
+    --green-soft: rgba(61,214,140,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ── */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 400px;
+    margin: 0 auto;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .header-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-left: auto;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── Modes ── */
+  .modes {
+    display: flex;
+    gap: 5px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .modes::-webkit-scrollbar { display: none; }
+  .mode-btn {
+    font-family: var(--font);
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mode-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .mode-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: #c4bcff;
+    font-weight: 500;
+  }
+
+  /* ── Messages ── */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 4px; }
+
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .msg-row.user { align-items: flex-end; }
+  .msg-row.ai { align-items: flex-start; }
+
+  .msg-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-3);
+    padding: 0 4px;
+  }
+
+  .msg-bubble {
+    max-width: 88%;
+    padding: 9px 13px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-row.ai .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-row.user .msg-bubble {
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .typing-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    border-bottom-left-radius: 4px;
+    padding: 11px 14px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-3);
+    animation: blink 1.3s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,60%,100%{opacity:0.2} 30%{opacity:1} }
+
+  /* ── Input ── */
+  .input-area {
+    padding: 10px 12px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    transition: border-color 0.15s;
+  }
+  .input-row:focus-within {
+    border-color: var(--accent-border);
+  }
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13.5px;
+    line-height: 1.5;
+    resize: none;
+    height: 24px;
+    max-height: 120px;
+    overflow-y: hidden;
+  }
+  textarea::placeholder { color: var(--text-3); }
+  .send-btn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s, transform 0.1s;
+    align-self: flex-end;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:active { transform: scale(0.94); }
+  .send-btn:disabled { opacity: 0.35; cursor: default; }
+  .send-btn svg { width: 15px; height: 15px; }
+
+  .hint {
+    font-size: 10.5px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    text-align: center;
+    padding-top: 7px;
+  }
+
+  /* ── Empty state ── */
+  .empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-3);
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 4px; }
+  .empty-title { color: var(--text-2); font-weight: 500; font-size: 14px; }
+
+  /* ── Scrollbar for whole page ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="header-icon">✦</div>
+    <div>
+      <div class="header-title">Parceira de estudos</div>
+      <div class="header-sub">claude-sonnet-4-6</div>
+    </div>
+    <div class="status-dot" title="Online"></div>
+  </header>
+
+  <nav class="modes" role="tablist" aria-label="Modos de estudo">
+    <button class="mode-btn active" data-mode="livre" role="tab" aria-selected="true">💬 Livre</button>
+    <button class="mode-btn" data-mode="exercicio" role="tab" aria-selected="false">📝 Exercício</button>
+    <button class="mode-btn" data-mode="resumo" role="tab" aria-selected="false">🗺️ Resumo</button>
+    <button class="mode-btn" data-mode="debate" role="tab" aria-selected="false">🤔 Socrático</button>
+    <button class="mode-btn" data-mode="revisao" role="tab" aria-selected="false">🔁 Revisão</button>
+  </nav>
+
+  <main class="messages" id="msgs" aria-live="polite" aria-label="Conversa">
+    <div class="empty" id="emptyState">
+      <div class="empty-icon">🎓</div>
+      <div class="empty-title">Pronta para estudar!</div>
+      <div>Escolha um modo acima e me mande sua primeira pergunta.</div>
+    </div>
+  </main>
+
+  <div class="input-area">
+    <div class="input-row">
+      <textarea
+        id="question"
+        placeholder="Pergunte qualquer coisa..."
+        rows="1"
+        aria-label="Sua pergunta"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" aria-label="Enviar mensagem" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <div class="hint">Enter para enviar &nbsp;·&nbsp; Shift+Enter para quebrar linha</div>
+  </div>
+</div>
+
+<script>
+const PROMPTS = {
+  livre: `Você é uma parceira de estudos inteligente, direta e engajada. Responda sempre em português.
+- Vá do simples ao complexo e use analogias criativas quando útil
+- Mantenha respostas objetivas (máx. 4 parágrafos para o chat lateral)
+- Se detectar que o usuário errou algo, aponte com gentileza`,
+
+  exercicio: `Você é uma parceira de estudos especializada em exercícios. Responda sempre em português.
+- Quando o usuário mencionar um tema, crie um exercício desafiador e adequado ao nível
+- Se o usuário errar, NUNCA dê a resposta direta — guie com perguntas e dicas
+- Se acertar, parabenize brevemente e ofereça um nível mais difícil`,
+
+  resumo: `Você é uma parceira de estudos especializada em sínteses. Responda sempre em português.
+- Crie resumos e mapas mentais em texto: use tópicos curtos, hierarquia clara, e analogias criativas
+- Destaque os conceitos-chave com **negrito** ou emojis
+- Mantenha compacto mas completo`,
+
+  debate: `Você é uma parceira socrática. Responda sempre em português.
+- NUNCA dê a resposta direta
+- Guie o usuário com perguntas que o façam descobrir a resposta por conta própria
+- Após cada resposta do usuário, aprofunde com nova pergunta ou elogie o raciocínio
+- Seja breve nas perguntas`,
+
+  revisao: `Você é uma parceira de revisão com spaced repetition. Responda sempre em português.
+- Pergunte ao usuário quais temas estudou recentemente
+- Proponha 2-3 perguntas de revisão progressivas sobre esses temas
+- Após as respostas, identifique lacunas e sugira o que revisar primeiro
+- Use linguagem direta e motivadora`
+};
+
+const WELCOME = {
+  livre:    'Olá! Modo livre ativado. Me pergunte qualquer coisa — matemática, história, código, o que quiser. 💬',
+  exercicio:'Modo exercício! Me diz um tema e eu crio um exercício. Se errar, vou te guiar com perguntas, não com respostas. 📝',
+  resumo:   'Modo resumo! Me fala o tema e eu monto um mapa mental em texto com os pontos principais. 🗺️',
+  debate:   'Modo socrático ativado. Vou responder suas perguntas com outras perguntas para você descobrir por conta própria. 🤔',
+  revisao:  'Modo revisão! Me conta quais temas você estudou recentemente e vamos fazer uma revisão espaçada. 🔁'
+};
+
+let mode = 'livre';
+let history = [];
+let loading = false;
+
+const msgsEl = document.getElementById('msgs');
+const textarea = document.getElementById('question');
+const sendBtn = document.getElementById('sendBtn');
+const emptyState = document.getElementById('emptyState');
+
+// Mode switching
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    mode = btn.dataset.mode;
+    history = [];
+    clearMessages();
+    addAiMsg(WELCOME[mode]);
+  });
+});
+
+// Textarea auto-resize + enable send
+textarea.addEventListener('input', () => {
+  textarea.style.height = 'auto';
+  textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+  sendBtn.disabled = textarea.value.trim() === '' || loading;
+});
+
+textarea.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) send();
+  }
+});
+
+sendBtn.addEventListener('click', send);
+
+function clearMessages() {
+  msgsEl.innerHTML = '';
+  msgsEl.appendChild(emptyState);
+  emptyState.style.display = 'flex';
+}
+
+function hideEmpty() {
+  emptyState.style.display = 'none';
+}
+
+function addAiMsg(text) {
+  hideEmpty();
+  const row = document.createElement('div');
+  row.className = 'msg-row ai';
+  row.innerHTML = `
+    <div class="msg-label">parceira ✦</div>
+    <div class="msg-bubble">${escHtml(text)}</div>
+  `;
+  msgsEl.appendChild(row);
+  scroll();
+  return row;
+}
+
+function addUserMsg(text) {
+  hideEmpty();
+  const row = document.createElement('div');
+  row.className = 'msg-row user';
+  row.innerHTML = `
+    <div class="msg-label">você</div>
+    <div class="msg-bubble">${escHtml(text)}</div>
+  `;
+  msgsEl.appendChild(row);
+  scroll();
+}
+
+function addTyping() {
+  const row = document.createElement('div');
+  row.className = 'msg-row ai';
+  row.id = 'typing';
+  row.innerHTML = `
+    <div class="msg-label">parceira ✦</div>
+    <div class="typing-bubble">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `;
+  msgsEl.appendChild(row);
+  scroll();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function scroll() {
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function escHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+async function send() {
+  const text = textarea.value.trim();
+  if (!text || loading) return;
+
+  loading = true;
+  sendBtn.disabled = true;
+  textarea.value = '';
+  textarea.style.height = '24px';
+
+  addUserMsg(text);
+  history.push({ role: 'user', content: text });
+  addTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: PROMPTS[mode],
+        messages: history
+      })
+    });
+
+    const data = await res.json();
+    const reply = data.content?.find(b => b.type === 'text')?.text || 'Não entendi, pode reformular?';
+    removeTyping();
+    addAiMsg(reply);
+    history.push({ role: 'assistant', content: reply });
+
+    // Keep history bounded
+    if (history.length > 20) history = history.slice(-20);
+
+  } catch (err) {
+    removeTyping();
+    addAiMsg('Erro de conexão. Verifique a rede e tente novamente. 🔁');
+  }
+
+  loading = false;
+  sendBtn.disabled = textarea.value.trim() === '';
+  textarea.focus();
+}
+</script>
+</body>
+</html>
